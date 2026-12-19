@@ -301,19 +301,21 @@
     }
 
     .sameday-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
 
     .sameday-box {
       border-radius: 14px;
       background: var(--fill);
-      padding: 12px;
+      padding: 8px 12px;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       border: 1.5px solid transparent;
+      min-height: 56px;
     }
 
     .sameday-box.active {
@@ -336,10 +338,9 @@
       text-align: left;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
       cursor: pointer;
-      width: 100%;
+      flex-shrink: 0;
     }
 
     .sameday-btn:disabled {
@@ -373,9 +374,11 @@
 
     .sameday-time-wrap {
       display: none;
+      flex: 1;
+      min-width: 0;
     }
 
-    .sameday-box.active .sameday-time-wrap {
+    .sameday-box.enabled .sameday-time-wrap {
       display: block;
     }
 
@@ -582,7 +585,7 @@
         <span id="noticeArrow">열기 ▾</span>
       </button>
       <div class="notice-body" id="noticeBody">
-        <p><strong>예약 및 입금 안내</strong><br />• 신청 후 <strong>날짜·시간을 상의</strong>한 뒤 입금 계좌를 안내해 드립니다.<br />• 입금순으로 예약 확정되며, 당일 미입금 시 예약이 자동 변경됩니다.<br />• <strong>당일 점사는 취소하거나 변경자가 없는 이상 불가능</strong>하니 미리 예약하시는 게 좋습니다.<br />• <strong>2인 이상 동반 점사 시</strong> 1시간 단위로 따로 각각 따로 체크해 주시면 됩니다.<br />• 점사비 및 굿 외 모든 비용은 결제 후 취소·환불 불가하며, 부득이한 환불 시 준비 진행비용 차감 후 진행됩니다.</p>
+        <p><strong>예약 및 입금 안내</strong><br />• 신청 후 <strong>날짜·시간을 상의</strong>한 뒤 입금 계좌를 안내해 드립니다.<br />• 입금순으로 예약 확정되며, 당일 미입금 시 예약이 자동 변경됩니다.<br />• <strong>당일 점사는 취소하거나 변경자가 없는 이상 불가능</strong>하니 미리 예약하시는 게 좋습니다.<br />• <strong>2인 이상 동반 점사 시</strong> 각각 작성해서 1시간 차이로 작성해서 보내주세요.<br />• 점사비 및 굿 외 모든 비용은 결제 후 취소·환불 불가하며, 부득이한 환불 시 준비 진행비용 차감 후 진행됩니다.</p>
         <p><strong>가족 상담 (직계 4인 기준 · 출가외인 제외)</strong><br />• 미혼: 본인 + 부모 + 미혼 형제자매<br />• 기혼: 본인 + 배우자 + 자녀<br />• 결혼하여 분가한 형제자매 및 그 가족은 별도 상담이 필요합니다.</p>
         <p><strong>카드 결제 안내</strong><br />• 무통장 입금 우선 접수이며, 카드 결제 시 수수료 10%는 본인 부담입니다(상의 후 별도 안내).</p>
       </div>
@@ -632,7 +635,7 @@
 
     <section class="card">
       <h2 class="sec-title">2. 희망 날짜 · 시간 (3개 작성) · 당일 점사</h2>
-      <p class="sec-sub">• 당일 점사는 취소하거나 변경자가 없는 이상 불가능하니 미리 예약하시는 게 좋습니다.<br />• 2인 이상 동반 점사 시 1시간 단위로 따로 각각 따로 체크해 주시면 됩니다.</p>
+      <p class="sec-sub">• 당일 점사는 취소하거나 변경자가 없는 이상 불가능하니 미리 예약하시는 게 좋습니다.<br />• 2인 이상 동반 점사 시 각각 작성해서 1시간 차이로 작성해서 보내주세요.</p>
       <div class="grid-2">
         <div class="field full">
           <label>당일 점사 (가능할 때만 클릭해 시간 입력 · 기본 마감)</label>
@@ -791,7 +794,7 @@
         sdVisitBox.classList.remove("disabled");
         sdVisitBox.classList.add("enabled");
         sdVisitBtn.disabled = false;
-        sdVisitBadge.textContent = "가능 · 클릭";
+        sdVisitBadge.textContent = "가능";
       } else {
         sdVisitBox.classList.add("disabled");
         sdVisitBox.classList.remove("enabled", "active");
@@ -803,7 +806,7 @@
         sdCallBox.classList.remove("disabled");
         sdCallBox.classList.add("enabled");
         sdCallBtn.disabled = false;
-        sdCallBadge.textContent = "가능 · 클릭";
+        sdCallBadge.textContent = "가능";
       } else {
         sdCallBox.classList.add("disabled");
         sdCallBox.classList.remove("enabled", "active");
@@ -814,25 +817,27 @@
 
     sdVisitBtn.addEventListener("click", () => {
       if (!todayVisitAllowed) return;
-      const active = sdVisitBox.classList.toggle("active");
-      sdVisitBtn.setAttribute("aria-pressed", String(active));
-      sdVisitBadge.textContent = active ? "선택됨" : "가능 · 클릭";
-      if (active) {
+      sdVisitTime.focus();
+    });
+    sdVisitTime.addEventListener("input", () => {
+      const hasVal = sdVisitTime.value.trim().length > 0;
+      sdVisitBox.classList.toggle("active", hasVal);
+      if (hasVal) {
         document.querySelectorAll("#methodGroup .seg-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.val === "방문")));
         selectedMethod = "방문";
-        sdVisitTime.focus();
       }
     });
 
     sdCallBtn.addEventListener("click", () => {
       if (!todayCallAllowed) return;
-      const active = sdCallBox.classList.toggle("active");
-      sdCallBtn.setAttribute("aria-pressed", String(active));
-      sdCallBadge.textContent = active ? "선택됨" : "가능 · 클릭";
-      if (active) {
+      sdCallTime.focus();
+    });
+    sdCallTime.addEventListener("input", () => {
+      const hasVal = sdCallTime.value.trim().length > 0;
+      sdCallBox.classList.toggle("active", hasVal);
+      if (hasVal) {
         document.querySelectorAll("#methodGroup .seg-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.val === "전화")));
         selectedMethod = "전화";
-        sdCallTime.focus();
       }
     });
 
@@ -1110,14 +1115,12 @@
       const cardPay = document.getElementById("bCardPay").checked;
       const agree = document.getElementById("bAgree").checked;
 
-      const sdVisitActive = todayVisitAllowed && sdVisitBox.classList.contains("active");
-      const sdCallActive = todayCallAllowed && sdCallBox.classList.contains("active");
       const svTime = sdVisitTime.value.trim();
       const scTime = sdCallTime.value.trim();
+      const sdVisitActive = todayVisitAllowed && svTime.length > 0;
+      const sdCallActive = todayCallAllowed && scTime.length > 0;
 
       if (selectedMenus.length === 0) { showToast("상담 종류를 1개 이상 선택해 주세요"); return; }
-      if (sdVisitActive && !svTime) { showToast("당일 방문점사 희망 시간을 적어 주세요"); return; }
-      if (sdCallActive && !scTime) { showToast("당일 전화점사 희망 시간을 적어 주세요"); return; }
       if (!sdVisitActive && !sdCallActive && (!d1 || !t1)) {
         showToast("1순위 희망 날짜와 시간을 적어 주세요");
         return;
