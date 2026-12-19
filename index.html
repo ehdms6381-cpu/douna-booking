@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>도은아씨당 예약 신청</title>
+  <style>
+    :root {
+      --ground: #F6F5F2;
+      --card: #FFFFFF;
+      --fill: #F1EFEA;
+      --text: #181715;
+      --quiet: #66625B;
+      --faint: #98938A;
+      --key: #2B1F3A;
+      --on-key: #FFFFFF;
+      --accent: #7C3AED;
+      --accent-bg: rgb(124 58 237 / .10);
+      --gold: #A16207;
+      --gold-bg: rgb(161 98 7 / .12);
+      --red: #DC2626;
+      --red-bg: rgb(220 38 38 / .10);
+      --green: #059669;
+      --green-bg: rgb(5 150 105 / .12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #121114;
+        --card: #1C1A20;
+        --fill: rgb(255 255 255 / .08);
+        --text: #F4F2F7;
+        --quiet: #B4B0BC;
+        --faint: #7E7987;
+        --key: #E9D5FF;
+        --on-key: #1B1326;
+        --accent: #A78BFA;
+        --accent-bg: rgb(167 139 250 / .16);
+        --gold: #FBBF24;
+        --gold-bg: rgb(251 191 36 / .16);
+        --red: #F87171;
+        --red-bg: rgb(248 113 113 / .16);
+        --green: #34D399;
+        --green-bg: rgb(52 211 153 / .16);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ground);
+      color: var(--text);
+      font-family: Pretendard, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 16px calc(104px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero {
+      border-radius: 20px;
+      padding: 22px 20px;
+      background: linear-gradient(135deg, #231932 0%, #3B235A 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / .16);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 14px;
+      color: rgb(255 255 255 / .82);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sec-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .sec-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--quiet);
+      line-height: 1.45;
+    }
+
+    .notice-toggle {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      background: var(--fill);
+      color: var(--text);
+      min-height: 44px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .notice-body {
+      display: none;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--quiet);
+      padding: 4px 2px;
+    }
+
+    .notice-body.open { display: block; }
+
+    .notice-body p { margin: 0 0 8px; }
+    .notice-body p:last-child { margin-bottom: 0; }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-item {
+      appearance: none;
+      border: 1.5px solid transparent;
+      border-radius: 14px;
+      background: var(--fill);
+      color: var(--text);
+      padding: 14px;
+      min-height: 56px;
+      font-family: inherit;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .menu-item[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .menu-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .menu-desc {
+      font-size: 12px;
+      color: var(--quiet);
+      margin-top: 2px;
+    }
+
+    .menu-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .input, .select, .textarea {
+      appearance: none;
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      background: var(--fill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      padding: 12px 14px;
+      min-height: 44px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .textarea {
+      min-height: 88px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      min-height: 44px;
+      background: var(--fill);
+      color: var(--quiet);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .time-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .time-chip {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 0 14px;
+      background: var(--fill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .time-chip[aria-pressed="true"] {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .person-box {
+      border-radius: 14px;
+      background: var(--fill);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .person-box .input,
+    .person-box .select,
+    .person-box .textarea {
+      background: var(--card);
+    }
+
+    .person-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .person-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 0 14px;
+      background: var(--fill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-del {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      min-height: 36px;
+      padding: 0 12px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tag-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      min-height: 38px;
+      padding: 0 12px;
+      background: var(--card);
+      color: var(--quiet);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tag-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--fill);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .bottom-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .total-label {
+      font-size: 12px;
+      color: var(--quiet);
+    }
+
+    .total-val {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .btn-submit {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      min-height: 48px;
+      padding: 0 22px;
+      background: var(--key);
+      color: var(--on-key);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .summary-box {
+      border-radius: 14px;
+      background: var(--fill);
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .pill-ok {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #181715;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="formView">
+    <section class="hero">
+      <span class="hero-badge">상의 후 입금 확정 · 예약 신청</span>
+      <h1 class="hero-title">🔮 도은아씨당 예약 신청</h1>
+      <p class="hero-sub">"사람보다 더 정확한 신점, 직접 경험해보세요."</p>
+    </section>
+
+    <section class="card">
+      <button type="button" class="notice-toggle" id="noticeToggle" aria-expanded="false">
+        <span>🔺 예약 · 환불 · 가족 상담 안내 꼭 확인하기</span>
+        <span id="noticeArrow">열기 ▾</span>
+      </button>
+      <div class="notice-body" id="noticeBody">
+        <p><strong>예약 및 입금 안내</strong><br />• 신청 후 <strong>날짜·시간을 상의</strong>한 뒤 입금 계좌를 안내해 드립니다.<br />• 입금순으로 예약 확정되며, 당일 미입금 시 예약이 자동 변경됩니다.<br />• <strong>당일 점사는 취소하거나 변경자가 없는 이상 불가능</strong>하니 미리 예약하시는 게 좋습니다.<br />• <strong>2인 이상 동반 점사 시</strong> 1시간 단위로 따로 각각 따로 체크해 주시면 됩니다.<br />• 점사비 및 굿 외 모든 비용은 결제 후 취소·환불 불가하며, 부득이한 환불 시 준비 진행비용 차감 후 진행됩니다.</p>
+        <p><strong>가족 상담 (직계 4인 기준 · 출가외인 제외)</strong><br />• 미혼: 본인 + 부모 + 미혼 형제자매<br />• 기혼: 본인 + 배우자 + 자녀<br />• 결혼하여 분가한 형제자매 및 그 가족은 별도 상담이 필요합니다.</p>
+        <p><strong>카드 결제 안내</strong><br />• 무통장 입금 우선 접수이며, 카드 결제 시 수수료 10%는 본인 부담입니다(상의 후 별도 안내).</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec-title">1. 상담 종류 선택 (다중 선택 가능)</h2>
+      <div class="menu-list" id="menuList">
+        <button type="button" class="menu-item" data-name="개인 점사" data-price="100000" aria-pressed="true">
+          <div><div class="menu-name">개인 점사</div><div class="menu-desc">종합 점사 기본 포함</div></div>
+          <div class="menu-price">100,000원</div>
+        </button>
+        <button type="button" class="menu-item" data-name="연인·결혼 궁합 상담" data-price="150000" aria-pressed="false">
+          <div><div class="menu-name">연인 궁합 / 결혼·궁합 상담</div><div class="menu-desc">결혼운 시 상대방 포함 궁합 비용 적용</div></div>
+          <div class="menu-price">150,000원</div>
+        </button>
+        <button type="button" class="menu-item" data-name="가족 상담 (직계 4인)" data-price="150000" aria-pressed="false">
+          <div><div class="menu-name">가족 상담 (직계 4인 기준)</div><div class="menu-desc">출가외인 제외 직계 가족</div></div>
+          <div class="menu-price">150,000원</div>
+        </button>
+        <button type="button" class="menu-item" data-name="이혈테라피 1회" data-price="50000" aria-pressed="false">
+          <div><div class="menu-name">이혈테라피 1회</div></div>
+          <div class="menu-price">50,000원</div>
+        </button>
+        <button type="button" class="menu-item" data-name="모양점 1개 (별·하트)" data-price="60000" aria-pressed="false">
+          <div><div class="menu-name">모양점 1개 (별, 하트)</div></div>
+          <div class="menu-price">60,000원</div>
+        </button>
+        <button type="button" class="menu-item" data-name="핸드포크 미인점 1개" data-price="50000" aria-pressed="false">
+          <div><div class="menu-name">핸드포크 미인점 1개</div></div>
+          <div class="menu-price">50,000원</div>
+        </button>
+        <button type="button" class="menu-item" data-name="미인점 3개 + 초 비방" data-price="350000" data-from="true" aria-pressed="false">
+          <div><div class="menu-name">미인점 3개 + 초 비방</div></div>
+          <div class="menu-price">350,000원~</div>
+        </button>
+        <button type="button" class="menu-item" data-name="부적 타투 + 초 비방" data-price="400000" data-from="true" aria-pressed="false">
+          <div><div class="menu-name">부적 타투 + 초 비방</div></div>
+          <div class="menu-price">400,000원~</div>
+        </button>
+        <button type="button" class="menu-item" data-name="부적타투" data-price="0" aria-pressed="false">
+          <div><div class="menu-name">부적타투</div><div class="menu-desc">상담 후 가격 안내</div></div>
+          <div class="menu-price">가격 변동</div>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec-title">2. 희망 날짜 · 시간 · 상담 방식</h2>
+      <p class="sec-sub">• 당일 점사는 취소하거나 변경자가 없는 이상 불가능하니 미리 예약하시는 게 좋습니다.<br />• 2인 이상 동반 점사 시 1시간 단위로 따로 각각 따로 체크해 주시면 됩니다.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="bDate">희망 날짜</label>
+          <input class="input" id="bDate" type="date" />
+        </div>
+        <div class="field">
+          <label>상담 방식</label>
+          <div class="seg-group" id="methodGroup">
+            <button type="button" class="seg-btn" data-val="방문" aria-pressed="true">방문</button>
+            <button type="button" class="seg-btn" data-val="전화" aria-pressed="false">전화</button>
+          </div>
+        </div>
+        <div class="field full">
+          <label>희망 시간대 (11:30 ~ 21:00 · 여러 시간 체크 가능)</label>
+          <div class="time-chips" id="timeChips">
+            <button type="button" class="time-chip" data-t="11:30" aria-pressed="false">11:30</button>
+            <button type="button" class="time-chip" data-t="12:00" aria-pressed="false">12:00</button>
+            <button type="button" class="time-chip" data-t="12:30" aria-pressed="false">12:30</button>
+            <button type="button" class="time-chip" data-t="13:00" aria-pressed="false">13:00</button>
+            <button type="button" class="time-chip" data-t="13:30" aria-pressed="false">13:30</button>
+            <button type="button" class="time-chip" data-t="14:00" aria-pressed="true">14:00</button>
+            <button type="button" class="time-chip" data-t="14:30" aria-pressed="false">14:30</button>
+            <button type="button" class="time-chip" data-t="15:00" aria-pressed="false">15:00</button>
+            <button type="button" class="time-chip" data-t="15:30" aria-pressed="false">15:30</button>
+            <button type="button" class="time-chip" data-t="16:00" aria-pressed="false">16:00</button>
+            <button type="button" class="time-chip" data-t="16:30" aria-pressed="false">16:30</button>
+            <button type="button" class="time-chip" data-t="17:00" aria-pressed="false">17:00</button>
+            <button type="button" class="time-chip" data-t="17:30" aria-pressed="false">17:30</button>
+            <button type="button" class="time-chip" data-t="18:00" aria-pressed="false">18:00</button>
+            <button type="button" class="time-chip" data-t="18:30" aria-pressed="false">18:30</button>
+            <button type="button" class="time-chip" data-t="19:00" aria-pressed="false">19:00</button>
+            <button type="button" class="time-chip" data-t="19:30" aria-pressed="false">19:30</button>
+            <button type="button" class="time-chip" data-t="20:00" aria-pressed="false">20:00</button>
+            <button type="button" class="time-chip" data-t="20:30" aria-pressed="false">20:30</button>
+            <button type="button" class="time-chip" data-t="21:00" aria-pressed="false">21:00</button>
+            <button type="button" class="time-chip" data-t="협의" aria-pressed="false">시간 협의</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec-title">3. 신청자 및 상담 인원 정보</h2>
+      <p class="sec-sub">테스트 목적 예약 방지를 위해 정확히 기재해 주세요.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="bName">입금자 성함</label>
+          <input class="input" id="bName" type="text" placeholder="예: 김리안" />
+        </div>
+        <div class="field">
+          <label for="bPhone">연락처</label>
+          <input class="input" id="bPhone" type="tel" placeholder="010-0000-0000" />
+        </div>
+      </div>
+
+      <div id="peopleContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+      <button type="button" class="btn-ghost" id="addPersonBtn">+ 상담자 추가 (궁합·가족 상담 시)</button>
+
+      <div class="field">
+        <label for="bInquiry">상담 주제 · 문의글 (최대 500자)</label>
+        <textarea class="textarea" id="bInquiry" maxlength="500" placeholder="예: 남편 사업운과 아이 건강운이 궁금합니다."></textarea>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="bCardPay" />
+        <span>💳 <strong>카드 결제를 희망합니다</strong> (수수료 10% 본인 부담 · 상의 후 별도 안내)</span>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" id="bAgree" />
+        <span>예약·입금 안내(상의 후 입금 확정), 환불 규정 및 방문 시 양말 필수 안내를 확인했습니다.</span>
+      </label>
+    </section>
+  </main>
+
+  <main class="wrap" id="doneView" style="display:none;">
+    <section class="card">
+      <span class="pill-ok">예약 신청 접수 완료 · 상의 대기</span>
+      <h2 class="sec-title">예약 신청이 접수되었어요</h2>
+      <p class="sec-sub">일정 확인 후 날짜·시간을 상의한 뒤 입금 계좌를 따로 안내해 드립니다.<br />입금 확인이 되면 오시는 길과 예약 확정 안내가 별도로 나갑니다.</p>
+      <div class="summary-box" id="doneSummary" style="user-select:text;-webkit-user-select:text;"></div>
+      <button type="button" class="btn-ghost" id="backToEditBtn">← 신청 화면으로 돌아가기</button>
+    </section>
+  </main>
+
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-inner">
+      <div>
+        <div class="total-label" id="selectedMenuLabel">개인 점사</div>
+        <div class="total-val" id="selectedPriceLabel">100,000원</div>
+      </div>
+      <button type="button" class="btn-submit" id="submitBtn">예약 신청하기</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">복사했어요</div>
+
+  <script>
+    const TOPICS = ["재회", "사업", "합격", "매매", "빙의", "궁합", "취업", "기타"];
+    let selectedMenus = [{ name: "개인 점사", price: 100000 }];
+    let selectedMenu = "개인 점사";
+    let selectedPrice = 100000;
+    let hasVariablePrice = false;
+    let hasFromPrice = false;
+    let selectedMethod = "방문";
+    let selectedTimes = ["14:00"];
+    let selectedTime = "14:00";
+    let people = [{ relation: "본인", name: "", birth: "", cal: "음력", topics: [], custom: "" }];
+
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = String(today.getMonth() + 1).padStart(2, "0");
+    const d = String(today.getDate()).padStart(2, "0");
+    document.getElementById("bDate").value = `${y}-${m}-${d}`;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 1800);
+    }
+
+    document.getElementById("noticeToggle").addEventListener("click", () => {
+      const body = document.getElementById("noticeBody");
+      const open = body.classList.toggle("open");
+      document.getElementById("noticeToggle").setAttribute("aria-expanded", String(open));
+      document.getElementById("noticeArrow").textContent = open ? "닫기 ▴" : "열기 ▾";
+    });
+
+    function updateMenuSummary() {
+      const checked = Array.from(document.querySelectorAll('#menuList .menu-item[aria-pressed="true"]'));
+      selectedMenus = checked.map(b => ({ name: b.dataset.name, price: Number(b.dataset.price) || 0, from: b.dataset.from === "true" }));
+      selectedMenu = selectedMenus.map(x => x.name).join(" + ") || "선택 없음";
+      selectedPrice = selectedMenus.reduce((sum, x) => sum + x.price, 0);
+      hasVariablePrice = selectedMenus.some(x => x.price === 0);
+      hasFromPrice = selectedMenus.some(x => x.from);
+      document.getElementById("selectedMenuLabel").textContent = selectedMenu;
+      const suffix = hasFromPrice ? "~" : "";
+      if (selectedMenus.length === 0) {
+        document.getElementById("selectedPriceLabel").textContent = "메뉴를 선택해 주세요";
+      } else if (selectedPrice > 0 && hasVariablePrice) {
+        document.getElementById("selectedPriceLabel").textContent = `${selectedPrice.toLocaleString("ko-KR")}원${suffix} + 별도 안내`;
+      } else if (selectedPrice > 0) {
+        document.getElementById("selectedPriceLabel").textContent = `${selectedPrice.toLocaleString("ko-KR")}원${suffix}`;
+      } else {
+        document.getElementById("selectedPriceLabel").textContent = "가격 별도 안내";
+      }
+    }
+
+    document.querySelectorAll("#menuList .menu-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute("aria-pressed") !== "true";
+        btn.setAttribute("aria-pressed", String(next));
+        updateMenuSummary();
+      });
+    });
+
+    document.querySelectorAll("#methodGroup .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#methodGroup .seg-btn").forEach(b => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        selectedMethod = btn.dataset.val;
+      });
+    });
+
+    document.querySelectorAll("#timeChips .time-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute("aria-pressed") !== "true";
+        btn.setAttribute("aria-pressed", String(next));
+        selectedTimes = Array.from(document.querySelectorAll('#timeChips .time-chip[aria-pressed="true"]')).map(b => b.dataset.t);
+        selectedTime = selectedTimes.join(", ") || "시간 협의";
+      });
+    });
+
+    function renderPeople() {
+      const container = document.getElementById("peopleContainer");
+      container.innerHTML = "";
+      people.forEach((p, idx) => {
+        const box = document.createElement("div");
+        box.className = "person-box";
+        box.innerHTML = `
+          <div class="person-head">
+            <span class="person-title">상담자 ${idx + 1}</span>
+            ${idx > 0 ? `<button type="button" class="btn-del">삭제</button>` : ""}
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>관계</label>
+              <input class="input p-rel" type="text" placeholder="본인 / 남편 / 자녀" />
+            </div>
+            <div class="field">
+              <label>성함</label>
+              <input class="input p-name" type="text" placeholder="김○○" />
+            </div>
+            <div class="field">
+              <label>생년월일</label>
+              <input class="input p-birth" type="text" placeholder="1986.08.12" />
+            </div>
+            <div class="field">
+              <label>음력·양력</label>
+              <select class="select p-cal">
+                <option value="음력">음력</option>
+                <option value="양력">양력</option>
+                <option value="윤달">윤달</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>상담 분야 선택</label>
+            <div class="tag-wrap"></div>
+            <input class="input p-custom" type="text" placeholder="기타 체크 시 간략하게 작성해 주세요" style="display:none;margin-top:6px;" />
+          </div>
+        `;
+        const relIn = box.querySelector(".p-rel");
+        const nameIn = box.querySelector(".p-name");
+        const birthIn = box.querySelector(".p-birth");
+        const calSel = box.querySelector(".p-cal");
+        const customIn = box.querySelector(".p-custom");
+        relIn.value = p.relation;
+        nameIn.value = p.name;
+        birthIn.value = p.birth;
+        calSel.value = p.cal;
+        customIn.value = p.custom || "";
+        customIn.style.display = p.topics.includes("기타") ? "block" : "none";
+
+        relIn.addEventListener("input", e => { p.relation = e.target.value; });
+        nameIn.addEventListener("input", e => { p.name = e.target.value; });
+        birthIn.addEventListener("input", e => { p.birth = e.target.value; });
+        calSel.addEventListener("change", e => { p.cal = e.target.value; });
+        customIn.addEventListener("input", e => { p.custom = e.target.value; });
+
+        if (idx > 0) {
+          box.querySelector(".btn-del").addEventListener("click", () => {
+            people.splice(idx, 1);
+            renderPeople();
+          });
+        }
+
+        const tagWrap = box.querySelector(".tag-wrap");
+        TOPICS.forEach(t => {
+          const tb = document.createElement("button");
+          tb.type = "button";
+          tb.className = "tag-btn";
+          tb.textContent = t;
+          tb.setAttribute("aria-pressed", String(p.topics.includes(t)));
+          tb.addEventListener("click", () => {
+            if (p.topics.includes(t)) p.topics = p.topics.filter(x => x !== t);
+            else p.topics.push(t);
+            tb.setAttribute("aria-pressed", String(p.topics.includes(t)));
+            if (t === "기타") {
+              customIn.style.display = p.topics.includes("기타") ? "block" : "none";
+            }
+          });
+          tagWrap.appendChild(tb);
+        });
+        container.appendChild(box);
+      });
+    }
+
+    document.getElementById("addPersonBtn").addEventListener("click", () => {
+      people.push({ relation: "", name: "", birth: "", cal: "음력", topics: [], custom: "" });
+      renderPeople();
+    });
+
+    let lastPayload = null;
+
+    function formatBirthWithLunar(birthStr, calType) {
+      const m = (birthStr || "").match(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
+      if (!m) return `${birthStr || "생년월일 미기재"} (${calType})`;
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      const pad = n => String(n).padStart(2, "0");
+      const STEMS = ["경","신","임","계","갑","을","병","정","무","기"];
+      const BRANCHES = ["신","유","술","해","자","축","인","묘","진","사","오","미"];
+      const ANIMALS = ["원숭이","개","돼지","쥐","소","호랑이","토끼","용","뱀","말","양","닭"];
+      const branchToAnimal = { "자":"쥐","축":"소","인":"호랑이","묘":"토끼","진":"용","사":"뱀","오":"말","미":"양","신":"원숭이","유":"닭","술":"개","해":"돼지" };
+      const ganjiOf = (ly) => {
+        const s = STEMS[ly % 10], b = BRANCHES[ly % 12];
+        return `${s}${b}/${branchToAnimal[b]}`;
+      };
+      if (calType !== "양력") {
+        return `${y}.${pad(mo)}.${pad(d)}${calType === "윤달" ? "윤" : "음"} ${ganjiOf(y)}`;
+      }
+      try {
+        const dt = new Date(y, mo - 1, d, 12, 0, 0);
+        const parts = new Intl.DateTimeFormat("en-US-u-ca-chinese", { year: "numeric", month: "numeric", day: "numeric" }).formatToParts(dt);
+        const ry = Number(parts.find(p => p.type === "relatedYear")?.value || y);
+        const lmRaw = parts.find(p => p.type === "month")?.value || "";
+        const isLeap = /bis/i.test(lmRaw);
+        const lm = Number(lmRaw.replace(/\D/g, ""));
+        const ld = Number(parts.find(p => p.type === "day")?.value || 1);
+        if (lm && ld) {
+          return `${y}.${pad(mo)}.${pad(d)}양  ${ry}.${pad(lm)}.${pad(ld)}${isLeap ? "윤" : "음"} ${ganjiOf(ry)}`;
+        }
+      } catch (_) {}
+      return `${y}.${pad(mo)}.${pad(d)}양`;
+    }
+
+    const FORM_RESPONSE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfuk7balNk9yiB_-Pvce9BjKpOfTTV38xac5dKhvkC9weHsTg/formResponse";
+    const FORM_ENTRY = {
+      menu: "entry.1225482745",
+      name: "entry.241283761",
+      phone: "entry.524112374",
+      person1: "entry.1734516375",
+      inquiry: "entry.1687531729",
+      extraPeople: "entry.1567606907",
+      datetime: "entry.1868197337",
+      method: "entry.1081660531",
+      amount: "entry.1538278151",
+      agree: "entry.1109719197"
+    };
+    const MENU_TO_FORM_OPTION = {
+      "개인 점사": "개인 점사 (10만원)",
+      "연인·결혼 궁합 상담": "연인 궁합 / 결혼·궁합 상담 (15만원)",
+      "가족 상담 (직계 4인)": "가족 상담 - 직계 4인 기준 (15만원)",
+      "이혈테라피 1회": "이혈테라피 1회 (5만원)",
+      "모양점 1개 (별·하트)": "모양점 1개 - 별/하트 (6만원)",
+      "핸드포크 미인점 1개": "핸드포크 미인점 1개 (5만원)",
+      "부적타투": "부적타투 (가격 별도 안내)"
+    };
+    const AGREE_TEXT = "위 안내 사항(입금순 확정, 환불 규정, 양말 필수 등)을 모두 확인했습니다.";
+
+    function rawPersonLine(p, fallbackName) {
+      const extra = p.topics.includes("기타") && p.custom ? ` : ${p.custom}` : "";
+      const t = p.topics.length ? ` [${p.topics.join(", ")}${extra}]` : "";
+      return `(${p.relation || "상담자"}) ${p.name || fallbackName} / ${p.birth || "생년월일 미기재"} (${p.cal})${t}`;
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const name = document.getElementById("bName").value.trim();
+      const phone = document.getElementById("bPhone").value.trim();
+      const date = document.getElementById("bDate").value;
+      const inquiry = document.getElementById("bInquiry").value.trim();
+      const cardPay = document.getElementById("bCardPay").checked;
+      const agree = document.getElementById("bAgree").checked;
+
+      if (selectedMenus.length === 0) { showToast("상담 종류를 1개 이상 선택해 주세요"); return; }
+      if (!name) { showToast("입금자 성함을 입력해 주세요"); return; }
+      if (!phone) { showToast("연락처를 입력해 주세요"); return; }
+      if (!agree) { showToast("안내 및 규정 확인에 체크해 주세요"); return; }
+
+      const lines = people.map(p => {
+        const extra = p.topics.includes("기타") && p.custom ? `: ${p.custom}` : "";
+        const t = p.topics.length ? ` [${p.topics.join(", ")}${extra}]` : "";
+        return `(${p.relation || "상담자"}) ${p.name || name} / ${formatBirthWithLunar(p.birth, p.cal)}${t}`;
+      }).join("\n");
+
+      const suffix = hasFromPrice ? "~" : "";
+      const priceText = selectedPrice > 0 && hasVariablePrice
+        ? `${selectedPrice.toLocaleString("ko-KR")}원${suffix} + 별도 안내`
+        : (selectedPrice > 0 ? `${selectedPrice.toLocaleString("ko-KR")}원${suffix}` : "가격 별도 안내");
+      const payMode = cardPay ? "카드 결제 희망 (수수료 10% 별도)" : "무통장 입금";
+      const summary = `${lines}\n\n<상담 주제: ${inquiry || "종합 상담"}>\n희망 일시: ${date} ${selectedTime} (${selectedMethod})\n상담 종류: ${selectedMenu}\n결제 희망: ${payMode}\n총 점사 예정 금액: ${priceText}`;
+
+      lastPayload = { name, phone, date, time: selectedTime, method: selectedMethod, menu: selectedMenu, priceText, summary };
+
+      const submitBtn = document.getElementById("submitBtn");
+      if (submitBtn.disabled) return;
+      const submitLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "접수 중...";
+
+      const menuOption = selectedMenus.length === 1 ? MENU_TO_FORM_OPTION[selectedMenus[0].name] : null;
+      const menuValue = menuOption || "기타";
+      const inquiryText = menuValue === "기타" ? `[상담 종류: ${selectedMenu}]\n${inquiry || "종합 상담"}` : (inquiry || "종합 상담");
+      const person1Value = rawPersonLine(people[0], name);
+      const extraPeopleValue = people.slice(1).map(p => rawPersonLine(p, name)).join("\n");
+      const datetimeValue = `${date} ${selectedTime}`;
+      const methodValue = selectedMethod === "전화" ? "전화 상담" : "방문 상담";
+
+      const formData = new FormData();
+      formData.append(FORM_ENTRY.menu, menuValue);
+      formData.append(FORM_ENTRY.name, name);
+      formData.append(FORM_ENTRY.phone, phone || "미기재");
+      formData.append(FORM_ENTRY.person1, person1Value);
+      formData.append(FORM_ENTRY.inquiry, inquiryText.slice(0, 500));
+      if (extraPeopleValue) formData.append(FORM_ENTRY.extraPeople, extraPeopleValue);
+      formData.append(FORM_ENTRY.datetime, datetimeValue);
+      formData.append(FORM_ENTRY.method, methodValue);
+      formData.append(FORM_ENTRY.amount, priceText);
+      formData.append(FORM_ENTRY.agree, AGREE_TEXT);
+
+      let posted = true;
+      try {
+        await fetch(FORM_RESPONSE_URL, { method: "POST", mode: "no-cors", body: formData });
+      } catch (err) {
+        posted = false;
+      }
+      submitBtn.disabled = false;
+      submitBtn.textContent = submitLabel;
+      if (!posted) {
+        showToast("접수 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요");
+        return;
+      }
+
+      document.getElementById("doneSummary").textContent = summary;
+      document.getElementById("formView").style.display = "none";
+      document.getElementById("bottomBar").style.display = "none";
+      document.getElementById("doneView").style.display = "flex";
+      window.scrollTo(0, 0);
+    });
+
+    document.getElementById("backToEditBtn").addEventListener("click", () => {
+      document.getElementById("doneView").style.display = "none";
+      document.getElementById("formView").style.display = "flex";
+      document.getElementById("bottomBar").style.display = "block";
+    });
+
+    renderPeople();
+  </script>
+</body>
+</html>
