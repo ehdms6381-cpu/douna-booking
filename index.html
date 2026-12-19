@@ -911,7 +911,10 @@
 
       const menuOption = selectedMenus.length === 1 ? MENU_TO_FORM_OPTION[selectedMenus[0].name] : null;
       const menuValue = menuOption || "기타";
-      const inquiryText = menuValue === "기타" ? `[상담 종류: ${selectedMenu}]\n${inquiry || "종합 상담"}` : (inquiry || "종합 상담");
+      const cardTag = cardPay ? "[💳 카드 결제 희망 · 수수료 10% 별도]\n" : "";
+      const inquiryBase = menuValue === "기타" ? `[상담 종류: ${selectedMenu}]\n${inquiry || "종합 상담"}` : (inquiry || "종합 상담");
+      const inquiryText = `${cardTag}${inquiryBase}`;
+      const amountValue = cardPay ? `${priceText} (💳 카드 결제 희망)` : priceText;
       const person1Value = rawPersonLine(people[0], name);
       const extraPeopleValue = people.slice(1).map(p => rawPersonLine(p, name)).join("\n");
       const datetimeValue = `${date} ${selectedTime}`;
@@ -926,7 +929,7 @@
       if (extraPeopleValue) formData.append(FORM_ENTRY.extraPeople, extraPeopleValue);
       formData.append(FORM_ENTRY.datetime, datetimeValue);
       formData.append(FORM_ENTRY.method, methodValue);
-      formData.append(FORM_ENTRY.amount, priceText);
+      formData.append(FORM_ENTRY.amount, amountValue);
       formData.append(FORM_ENTRY.agree, AGREE_TEXT);
 
       let posted = true;
