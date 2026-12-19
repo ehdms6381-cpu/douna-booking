@@ -670,7 +670,7 @@
         </div>
         <div class="field">
           <label for="bDate1">1순위 희망 날짜</label>
-          <input class="input" id="bDate1" type="date" />
+          <input class="input" id="bDate1" type="text" placeholder="예: 12월 23일" />
         </div>
         <div class="field">
           <label for="bTime1">1순위 희망 시간</label>
@@ -678,7 +678,7 @@
         </div>
         <div class="field">
           <label for="bDate2">2순위 희망 날짜 (선택)</label>
-          <input class="input" id="bDate2" type="date" />
+          <input class="input" id="bDate2" type="text" placeholder="예: 12월 24일" />
         </div>
         <div class="field">
           <label for="bTime2">2순위 희망 시간 (선택)</label>
@@ -686,7 +686,7 @@
         </div>
         <div class="field">
           <label for="bDate3">3순위 희망 날짜 (선택)</label>
-          <input class="input" id="bDate3" type="date" />
+          <input class="input" id="bDate3" type="text" placeholder="예: 12월 26일" />
         </div>
         <div class="field">
           <label for="bTime3">3순위 희망 시간 (선택)</label>
@@ -773,12 +773,6 @@
     const m = String(today.getMonth() + 1).padStart(2, "0");
     const d = String(today.getDate()).padStart(2, "0");
     const todayStr = `${y}-${m}-${d}`;
-    const tomorrow = new Date(today.getTime() + 86400000);
-    const tomorrowStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
-    document.getElementById("bDate1").value = tomorrowStr;
-    document.getElementById("bDate1").min = todayStr;
-    document.getElementById("bDate2").min = todayStr;
-    document.getElementById("bDate3").min = todayStr;
 
     const sdVisitBox = document.getElementById("sdVisitBox");
     const sdVisitBtn = document.getElementById("sdVisitBtn");
@@ -1105,11 +1099,11 @@
     document.getElementById("submitBtn").addEventListener("click", async () => {
       const name = document.getElementById("bName").value.trim();
       const phone = document.getElementById("bPhone").value.trim();
-      const d1 = document.getElementById("bDate1").value;
+      const d1 = document.getElementById("bDate1").value.trim();
       const t1 = document.getElementById("bTime1").value.trim();
-      const d2 = document.getElementById("bDate2").value;
+      const d2 = document.getElementById("bDate2").value.trim();
       const t2 = document.getElementById("bTime2").value.trim();
-      const d3 = document.getElementById("bDate3").value;
+      const d3 = document.getElementById("bDate3").value.trim();
       const t3 = document.getElementById("bTime3").value.trim();
       const inquiry = document.getElementById("bInquiry").value.trim();
       const cardPay = document.getElementById("bCardPay").checked;
@@ -1123,10 +1117,6 @@
       if (selectedMenus.length === 0) { showToast("상담 종류를 1개 이상 선택해 주세요"); return; }
       if (!sdVisitActive && !sdCallActive && (!d1 || !t1)) {
         showToast("1순위 희망 날짜와 시간을 적어 주세요");
-        return;
-      }
-      if (hasSameDaySelected() && !todayVisitAllowed && !todayCallAllowed) {
-        showToast("오늘 당일 점사는 마감되었습니다. 내일 이후 날짜를 적어 주세요");
         return;
       }
       if (!name) { showToast("입금자 성함을 입력해 주세요"); return; }
