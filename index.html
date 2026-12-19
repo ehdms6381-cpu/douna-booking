@@ -545,45 +545,40 @@
     </section>
 
     <section class="card">
-      <h2 class="sec-title">2. 희망 날짜 · 시간 · 상담 방식</h2>
+      <h2 class="sec-title">2. 희망 날짜 · 시간 (3개 작성) · 상담 방식</h2>
       <p class="sec-sub">• 당일 점사는 취소하거나 변경자가 없는 이상 불가능하니 미리 예약하시는 게 좋습니다.<br />• 2인 이상 동반 점사 시 1시간 단위로 따로 각각 따로 체크해 주시면 됩니다.</p>
       <div class="grid-2">
-        <div class="field">
-          <label for="bDate">희망 날짜</label>
-          <input class="input" id="bDate" type="date" />
-        </div>
-        <div class="field">
+        <div class="field full">
           <label>상담 방식</label>
           <div class="seg-group" id="methodGroup">
             <button type="button" class="seg-btn" data-val="방문" aria-pressed="true">방문</button>
             <button type="button" class="seg-btn" data-val="전화" aria-pressed="false">전화</button>
           </div>
+          <div id="sameDayNotice" class="sec-sub" style="margin-top:4px;color:var(--key);font-weight:600;"></div>
         </div>
-        <div class="field full">
-          <label>희망 시간대 (11:30 ~ 21:00 · 여러 시간 체크 가능)</label>
-          <div class="time-chips" id="timeChips">
-            <button type="button" class="time-chip" data-t="11:30" aria-pressed="false">11:30</button>
-            <button type="button" class="time-chip" data-t="12:00" aria-pressed="false">12:00</button>
-            <button type="button" class="time-chip" data-t="12:30" aria-pressed="false">12:30</button>
-            <button type="button" class="time-chip" data-t="13:00" aria-pressed="false">13:00</button>
-            <button type="button" class="time-chip" data-t="13:30" aria-pressed="false">13:30</button>
-            <button type="button" class="time-chip" data-t="14:00" aria-pressed="true">14:00</button>
-            <button type="button" class="time-chip" data-t="14:30" aria-pressed="false">14:30</button>
-            <button type="button" class="time-chip" data-t="15:00" aria-pressed="false">15:00</button>
-            <button type="button" class="time-chip" data-t="15:30" aria-pressed="false">15:30</button>
-            <button type="button" class="time-chip" data-t="16:00" aria-pressed="false">16:00</button>
-            <button type="button" class="time-chip" data-t="16:30" aria-pressed="false">16:30</button>
-            <button type="button" class="time-chip" data-t="17:00" aria-pressed="false">17:00</button>
-            <button type="button" class="time-chip" data-t="17:30" aria-pressed="false">17:30</button>
-            <button type="button" class="time-chip" data-t="18:00" aria-pressed="false">18:00</button>
-            <button type="button" class="time-chip" data-t="18:30" aria-pressed="false">18:30</button>
-            <button type="button" class="time-chip" data-t="19:00" aria-pressed="false">19:00</button>
-            <button type="button" class="time-chip" data-t="19:30" aria-pressed="false">19:30</button>
-            <button type="button" class="time-chip" data-t="20:00" aria-pressed="false">20:00</button>
-            <button type="button" class="time-chip" data-t="20:30" aria-pressed="false">20:30</button>
-            <button type="button" class="time-chip" data-t="21:00" aria-pressed="false">21:00</button>
-            <button type="button" class="time-chip" data-t="협의" aria-pressed="false">시간 협의</button>
-          </div>
+        <div class="field">
+          <label for="bDate1">1순위 희망 날짜 (필수)</label>
+          <input class="input" id="bDate1" type="date" />
+        </div>
+        <div class="field">
+          <label for="bTime1">1순위 희망 시간 (필수)</label>
+          <input class="input" id="bTime1" type="text" placeholder="예: 오후 2시 / 14:00" />
+        </div>
+        <div class="field">
+          <label for="bDate2">2순위 희망 날짜 (선택)</label>
+          <input class="input" id="bDate2" type="date" />
+        </div>
+        <div class="field">
+          <label for="bTime2">2순위 희망 시간 (선택)</label>
+          <input class="input" id="bTime2" type="text" placeholder="예: 오후 5시 이후" />
+        </div>
+        <div class="field">
+          <label for="bDate3">3순위 희망 날짜 (선택)</label>
+          <input class="input" id="bDate3" type="date" />
+        </div>
+        <div class="field">
+          <label for="bTime3">3순위 희망 시간 (선택)</label>
+          <input class="input" id="bTime3" type="text" placeholder="예: 시간 협의" />
         </div>
       </div>
     </section>
@@ -657,11 +652,76 @@
     let selectedTime = "14:00";
     let people = [{ relation: "본인", name: "", birth: "", cal: "음력", topics: [], custom: "" }];
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const todayVisitAllowed = urlParams.has("tv") ? urlParams.get("tv") === "1" : false;
+    const todayCallAllowed = urlParams.has("tc") ? urlParams.get("tc") === "1" : true;
+
     const today = new Date();
     const y = today.getFullYear();
     const m = String(today.getMonth() + 1).padStart(2, "0");
     const d = String(today.getDate()).padStart(2, "0");
-    document.getElementById("bDate").value = `${y}-${m}-${d}`;
+    const todayStr = `${y}-${m}-${d}`;
+    const tomorrow = new Date(today.getTime() + 86400000);
+    const tomorrowStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+    document.getElementById("bDate1").value = tomorrowStr;
+    document.getElementById("bDate1").min = todayStr;
+    document.getElementById("bDate2").min = todayStr;
+    document.getElementById("bDate3").min = todayStr;
+
+    function hasSameDaySelected() {
+      return ["bDate1", "bDate2", "bDate3"].some(id => document.getElementById(id).value === todayStr);
+    }
+
+    function refreshSameDayRules() {
+      const sameDay = hasSameDaySelected();
+      const visitBtn = document.querySelector('#methodGroup .seg-btn[data-val="방문"]');
+      const callBtn = document.querySelector('#methodGroup .seg-btn[data-val="전화"]');
+      const notice = document.getElementById("sameDayNotice");
+
+      visitBtn.disabled = false;
+      callBtn.disabled = false;
+      visitBtn.style.opacity = "1";
+      callBtn.style.opacity = "1";
+
+      if (!sameDay) {
+        notice.textContent = "";
+        return;
+      }
+
+      if (!todayVisitAllowed && !todayCallAllowed) {
+        visitBtn.disabled = true;
+        callBtn.disabled = true;
+        visitBtn.style.opacity = "0.4";
+        callBtn.style.opacity = "0.4";
+        notice.style.color = "var(--red)";
+        notice.textContent = "오늘 당일 점사는 마감되었습니다. 내일 이후 날짜를 적어 주세요.";
+        return;
+      }
+
+      notice.style.color = "var(--key)";
+      if (!todayVisitAllowed && todayCallAllowed) {
+        visitBtn.disabled = true;
+        visitBtn.style.opacity = "0.4";
+        visitBtn.setAttribute("aria-pressed", "false");
+        callBtn.setAttribute("aria-pressed", "true");
+        selectedMethod = "전화";
+        notice.textContent = "당일 점사는 현재 전화 상담만 가능합니다 (방문 상담 불가).";
+      } else if (todayVisitAllowed && !todayCallAllowed) {
+        callBtn.disabled = true;
+        callBtn.style.opacity = "0.4";
+        callBtn.setAttribute("aria-pressed", "false");
+        visitBtn.setAttribute("aria-pressed", "true");
+        selectedMethod = "방문";
+        notice.textContent = "당일 점사는 현재 방문 상담만 가능합니다 (전화 상담 불가).";
+      } else {
+        notice.textContent = "오늘 당일 점사(방문·전화) 신청 가능합니다.";
+      }
+    }
+
+    ["bDate1", "bDate2", "bDate3"].forEach(id => {
+      document.getElementById(id).addEventListener("change", refreshSameDayRules);
+    });
+    refreshSameDayRules();
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -707,18 +767,10 @@
 
     document.querySelectorAll("#methodGroup .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
+        if (btn.disabled) return;
         document.querySelectorAll("#methodGroup .seg-btn").forEach(b => b.setAttribute("aria-pressed", "false"));
         btn.setAttribute("aria-pressed", "true");
         selectedMethod = btn.dataset.val;
-      });
-    });
-
-    document.querySelectorAll("#timeChips .time-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const next = btn.getAttribute("aria-pressed") !== "true";
-        btn.setAttribute("aria-pressed", String(next));
-        selectedTimes = Array.from(document.querySelectorAll('#timeChips .time-chip[aria-pressed="true"]')).map(b => b.dataset.t);
-        selectedTime = selectedTimes.join(", ") || "시간 협의";
       });
     });
 
@@ -878,15 +930,30 @@
     document.getElementById("submitBtn").addEventListener("click", async () => {
       const name = document.getElementById("bName").value.trim();
       const phone = document.getElementById("bPhone").value.trim();
-      const date = document.getElementById("bDate").value;
+      const d1 = document.getElementById("bDate1").value;
+      const t1 = document.getElementById("bTime1").value.trim();
+      const d2 = document.getElementById("bDate2").value;
+      const t2 = document.getElementById("bTime2").value.trim();
+      const d3 = document.getElementById("bDate3").value;
+      const t3 = document.getElementById("bTime3").value.trim();
       const inquiry = document.getElementById("bInquiry").value.trim();
       const cardPay = document.getElementById("bCardPay").checked;
       const agree = document.getElementById("bAgree").checked;
 
       if (selectedMenus.length === 0) { showToast("상담 종류를 1개 이상 선택해 주세요"); return; }
+      if (!d1 || !t1) { showToast("1순위 희망 날짜와 시간을 적어 주세요"); return; }
+      if (hasSameDaySelected() && !todayVisitAllowed && !todayCallAllowed) {
+        showToast("오늘 당일 점사는 마감되었습니다. 내일 이후 날짜를 적어 주세요");
+        return;
+      }
       if (!name) { showToast("입금자 성함을 입력해 주세요"); return; }
       if (!phone) { showToast("연락처를 입력해 주세요"); return; }
       if (!agree) { showToast("안내 및 규정 확인에 체크해 주세요"); return; }
+
+      const slots = [`1순위: ${d1} ${t1}`];
+      if (d2 || t2) slots.push(`2순위: ${d2 || "날짜 미정"} ${t2 || "시간 협의"}`);
+      if (d3 || t3) slots.push(`3순위: ${d3 || "날짜 미정"} ${t3 || "시간 협의"}`);
+      const slotsText = slots.join(" / ");
 
       const lines = people.map(p => {
         const extra = p.topics.includes("기타") && p.custom ? `: ${p.custom}` : "";
@@ -899,9 +966,9 @@
         ? `${selectedPrice.toLocaleString("ko-KR")}원${suffix} + 별도 안내`
         : (selectedPrice > 0 ? `${selectedPrice.toLocaleString("ko-KR")}원${suffix}` : "가격 별도 안내");
       const payMode = cardPay ? "카드 결제 희망 (수수료 10% 별도)" : "무통장 입금";
-      const summary = `${lines}\n\n<상담 주제: ${inquiry || "종합 상담"}>\n희망 일시: ${date} ${selectedTime} (${selectedMethod})\n상담 종류: ${selectedMenu}\n결제 희망: ${payMode}\n총 점사 예정 금액: ${priceText}`;
+      const summary = `${lines}\n\n<상담 주제: ${inquiry || "종합 상담"}>\n희망 일시: ${slotsText} (${selectedMethod})\n상담 종류: ${selectedMenu}\n결제 희망: ${payMode}\n총 점사 예정 금액: ${priceText}`;
 
-      lastPayload = { name, phone, date, time: selectedTime, method: selectedMethod, menu: selectedMenu, priceText, summary };
+      lastPayload = { name, phone, date: d1, time: t1, method: selectedMethod, menu: selectedMenu, priceText, summary };
 
       const submitBtn = document.getElementById("submitBtn");
       if (submitBtn.disabled) return;
@@ -913,11 +980,11 @@
       const menuValue = menuOption || "기타";
       const cardTag = cardPay ? "[💳 카드 결제 희망 · 수수료 10% 별도]\n" : "";
       const inquiryBase = menuValue === "기타" ? `[상담 종류: ${selectedMenu}]\n${inquiry || "종합 상담"}` : (inquiry || "종합 상담");
-      const inquiryText = `${cardTag}${inquiryBase}`;
+      const inquiryText = `${cardTag}[희망 일시] ${slotsText}\n${inquiryBase}`;
       const amountValue = cardPay ? `${priceText} (💳 카드 결제 희망)` : priceText;
       const person1Value = rawPersonLine(people[0], name);
       const extraPeopleValue = people.slice(1).map(p => rawPersonLine(p, name)).join("\n");
-      const datetimeValue = `${date} ${selectedTime}`;
+      const datetimeValue = slotsText;
       const methodValue = selectedMethod === "전화" ? "전화 상담" : "방문 상담";
 
       const formData = new FormData();
